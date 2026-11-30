@@ -2,10 +2,10 @@ import { test, expect } from '@playwright/test';
 test('keyboard swipe, undo and persistent likes', async ({ page }) => {
     await page.goto('/');
 
-    // Wait for Astro to hydrate the React application.
+    // Wait for the keyboard event handler to be ready.
     await expect(
-        page.locator('astro-island[ssr]')
-    ).toHaveCount(0);
+        page.locator('.app-shell')
+    ).toHaveAttribute('data-keyboard-ready', 'true');
 
     const active = page.locator('[data-card-depth="0"]');
     const like = page.getByRole('button', {
@@ -67,6 +67,7 @@ test('mobile navigation and contact draft', async ({ page }) => { await page.set
 
 test('swipe exit fades and promotes the same underlying card', async ({ page }) => {
     await page.goto('/');
+    await expect(page.locator('.app-shell')).toHaveAttribute('data-keyboard-ready', 'true');
     const active = page.locator('[data-card-depth="0"]');
     const next = page.locator('[data-card-depth="1"]');
     await expect(active).toHaveAttribute('data-project-id', 'train-404');

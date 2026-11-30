@@ -22,7 +22,7 @@ export default function App() {
     useEffect(() => { if (analyticsConsent === 'accepted') track('screen_viewed', { screen: tab }); }, [tab, analyticsConsent]);
     useEffect(() => { if (analyticsConsent === 'accepted' && detail) track('project_opened', { project_id: detail.id }); }, [detail, analyticsConsent]);
     const { liked, setLiked } = useLikes(ids);
-    const { index, current, history, direction, drag, swipe, undo, reset, pointerDown, pointerMove, pointerUp, cancelPointer } = useSwipe({ projects, liked, setLiked, enabled: tab === 'discover' && !detail, setNotice });
+    const { index, current, history, direction, drag, swipe, undo, reset, pointerDown, pointerMove, pointerUp, cancelPointer, keyboardReady } = useSwipe({ projects, liked, setLiked, enabled: tab === 'discover' && !detail, setNotice });
     useEffect(() => { if (analyticsConsent === 'accepted' && tab === 'discover' && current && !detail) track('project_impression', { project_id: current.id }); }, [analyticsConsent, tab, current, detail]);
     useEffect(() => { if (!notice) return; const t = window.setTimeout(() => setNotice(''), 2600); return () => window.clearTimeout(t) }, [notice]);
     function switchTab(next: Tab) { setTab(next); setDetail(null); window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
@@ -30,7 +30,7 @@ export default function App() {
     function share() { const url = buildShareUrl(`${window.location.origin}${window.location.pathname}`, liked); if (!liked.length) { setNotice('Like a project first'); return; } track('shortlist_share_requested', { count: liked.length }); if (!navigator.clipboard) { window.history.replaceState(null, '', url); setNotice('Copy the URL from your address bar'); return; } navigator.clipboard.writeText(url).then(() => setNotice('Share link copied')).catch(() => setNotice('Select and copy the URL from the address bar')); window.history.replaceState(null, '', new URL(url).search); }
     function openContact() { switchTab('messages') }
     const likedProjects = liked.map(id => projects.find(p => p.id === id)).filter((p): p is Project => !!p);
-    return <div className="app-shell">
+    return <div className="app-shell" data-keyboard-ready={keyboardReady}>
         <aside className="sidebar">
             <div className="sidebar-top">
                 <button className="brand" onClick={() => switchTab('discover')}><span className="brand-icon"><Flame size={25} strokeWidth={2.9} fill="currentColor" /></span><span>eujin<span className="brand-period">.</span>me</span></button>
